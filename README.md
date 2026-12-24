@@ -24,7 +24,7 @@ CSS, SCSS, Sass and Less linting for Neovim through coc.nvim, powered by the nat
 Install the extension with coc.nvim:
 
 ```vim
-:CocInstall oxstyle-nvim
+:CocInstall coc-oxstyle
 ```
 
 The extension starts the server for CSS, SCSS, Less, Sass, PostCSS and SugarSS buffers. It finds the server in this order:
@@ -85,7 +85,7 @@ Enable formatting on save and register oxstyle as the formatter:
 ```json
 {
   "coc.preferences.formatOnSaveFiletypes": ["css", "postcss", "scss", "less", "sass", "sugarss"],
-  "coc.preferences.formatterExtension": "oxstyle-nvim"
+  "coc.preferences.formatterExtension": "coc-oxstyle"
 }
 ```
 
@@ -113,12 +113,12 @@ Link the checkout in `~/.config/coc/extensions/package.json`:
 ```json
 {
   "dependencies": {
-    "oxstyle-nvim": "link:/absolute/path/to/oxstyle-nvim"
+    "coc-oxstyle": "link:/absolute/path/to/coc-oxstyle"
   }
 }
 ```
 
-Restart Neovim and confirm `:CocList extensions` shows `oxstyle-nvim`.
+Restart Neovim and confirm `:CocList extensions` shows `coc-oxstyle`.
 
 Run checks and tests from the repository root:
 

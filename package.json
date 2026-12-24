@@ -1,5 +1,5 @@
 {
-  "name": "oxstyle-nvim",
+  "name": "coc-oxstyle",
   "version": "0.4.0",
   "description": "CSS, SCSS, Sass and Less linter for Neovim, compatible with Stylelint configuration",
   "keywords": [
@@ -19,13 +19,13 @@
   ],
   "homepage": "https://oxstyle.vercel.app/",
   "bugs": {
-    "url": "https://github.com/oxstyle/oxstyle-nvim/issues"
+    "url": "https://github.com/oxstyle/coc-oxstyle/issues"
   },
   "license": "MIT",
   "author": "outslept",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/oxstyle/oxstyle-nvim.git"
+    "url": "git+https://github.com/oxstyle/coc-oxstyle.git"
   },
   "files": [
     "lib/**"

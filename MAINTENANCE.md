@@ -14,7 +14,7 @@ pnpm run build
 ```json
 {
   "dependencies": {
-    "oxstyle-nvim": "link:/absolute/path/to/oxstyle-nvim"
+    "coc-oxstyle": "link:/absolute/path/to/coc-oxstyle"
   }
 }
 ```
