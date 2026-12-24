@@ -1,3 +1,13 @@
+overrides:
+  vite@*: "catalog:"
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@1.1.0
+  vite-plus: 1.1.0
+peerDependencyRules:
+  allowAny:
+    - vite
+  allowedVersions:
+    vite: "*"
 minimumReleaseAgeExclude:
   - oxstyle-napi-darwin-arm64@0.3.0
   - oxstyle-napi-darwin-x64@0.3.0

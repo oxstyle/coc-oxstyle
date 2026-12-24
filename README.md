@@ -8,106 +8,127 @@
 
 # Oxstyle for Neovim
 
-CSS, SCSS, Sass and Less linting for Neovim, powered by the native Oxstyle language server. See [Editor setup](https://oxstyle.vercel.app/guide/editors) for shared settings and other integrations.
-
-Requires Neovim 0.11 or newer because the plugin uses `vim.lsp.config` and `vim.lsp.enable`.
+CSS, SCSS, Sass and Less linting for Neovim through coc.nvim, powered by the native Oxstyle language server. See [LSP config](https://oxstyle.vercel.app/guide/lsp-config) for the shared server settings.
 
 ## Features
 
 - Inline diagnostics with rule codes and documentation links.
 - Quick fixes and actions that insert `oxstyle-disable` comments.
-- Fix all auto-fixable problems with `:OxstyleFixAll` or `source.fixAll.oxstyle`.
+- Fix all auto-fixable problems on save or from a command.
 - Document formatting and disable-comment completion snippets.
 - Commands to restart the server, lint the workspace and clear problems.
 - Configuration discovery using `.oxstylerc.json`, `.oxstylerc.jsonc`, `oxstyle.config.ts`, `oxstyle.config.mts` and `.oxstyleignore`. Directive comments also recognize `stylelint-disable*`.
 
 ## Install
 
-Install with your plugin manager, or clone this repository and add it to Neovim's runtimepath:
+Install the extension with coc.nvim:
 
-```sh
-git clone https://github.com/oxstyle/oxstyle-nvim.git
+```vim
+:CocInstall oxstyle-nvim
 ```
 
-With [lazy.nvim](https://github.com/folke/lazy.nvim):
+The extension starts the server for CSS, SCSS, Less, Sass, PostCSS and SugarSS buffers. It finds the server in this order:
 
-```lua
+1. `oxstyle.serverPath`, an executable or JavaScript CLI module.
+2. A workspace-installed `oxstyle` package (`node_modules/oxstyle/src-js/cli.js`).
+3. The workspace `node_modules/.bin/oxstyle` shim.
+4. An `oxstyle` executable on `PATH`.
+
+An installed `oxstyle` npm package runs with coc.nvim's Node.js runtime. A native `oxstyle` executable on `PATH` needs no Node.js.
+
+## Configuration
+
+Common settings live under `oxstyle.*` in `:CocConfig`:
+
+| Setting                                 | Default                       | Purpose                                                                         |
+| --------------------------------------- | ----------------------------- | ------------------------------------------------------------------------------- |
+| `oxstyle.enable`                        | `true`                        | Enable or disable the extension.                                                |
+| `oxstyle.run`                           | `"onType"`                    | Lint on change (`onType`) or only on save (`onSave`).                           |
+| `oxstyle.serverPath`                    | `""`                          | Explicit server executable or JavaScript CLI module.                            |
+| `oxstyle.codeActionsOnSave`             | `[]`                          | Code action kinds applied on save, for example `["source.fixAll.oxstyle"]`.     |
+| `oxstyle.validate`                      | `["css", "postcss"]`          | Language ids to lint. Add `scss`, `less`, `sass` and `sugarss` as needed.       |
+| `oxstyle.snippet`                       | `["css", "postcss"]`          | Languages that receive disable-comment completions.                             |
+| `oxstyle.config`                        | `null`                        | Inline configuration object. Setting it skips config file lookup.               |
+| `oxstyle.configFile`                    | `""`                          | Explicit configuration file path.                                               |
+| `oxstyle.configBasedir`                 | `""`                          | Base directory for relative `extends` and `plugins` paths.                      |
+| `oxstyle.customSyntax`                  | `""`                          | Built-in syntax override, for example `scss` or `sugarss`.                      |
+| `oxstyle.ignorePath`                    | `""`                          | Explicit ignore file path.                                                      |
+| `oxstyle.ignoreDisables`                | `false`                       | Ignore disable comments such as `oxstyle-disable` and `stylelint-disable`.      |
+| `oxstyle.reportNeedlessDisables`        | `false`                       | Report disable comments that suppress nothing.                                  |
+| `oxstyle.reportInvalidScopeDisables`    | `false`                       | Report disable comments for rules absent from the configuration.                |
+| `oxstyle.reportDescriptionlessDisables` | `false`                       | Report disable comments without a description.                                  |
+| `oxstyle.codeAction.disableRuleComment` | `{"location":"separateLine"}` | Disable-comment location (`separateLine` or `sameLine`) for the line quick fix. |
+| `oxstyle.rules.customizations`          | `[]`                          | Per-rule or wildcard severity overrides.                                        |
+| `oxstyle.lintFiles.glob`                | `"**/*.css"`                  | Glob used by the lint workspace command.                                        |
+
+To lint SCSS as well:
+
+```json
 {
-  'oxstyle/oxstyle-nvim',
-  config = function()
-    require('oxstyle').setup()
-  end,
+  "oxstyle.validate": ["css", "postcss", "scss"],
+  "oxstyle.lintFiles.glob": "**/*.{css,scss}"
 }
 ```
 
-The plugin needs an `oxstyle` executable on `PATH`, or `cmd` in `setup()`:
+## Fix and format on save
 
-```lua
-require('oxstyle').setup({
-  cmd = { '/absolute/path/to/oxstyle', '--lsp' },
-})
+Enable autofixes on save in `:CocConfig`:
+
+```json
+{
+  "oxstyle.codeActionsOnSave": ["source.fixAll.oxstyle"]
+}
 ```
 
-## Configure
+Enable formatting on save and register oxstyle as the formatter:
 
-`setup()` registers Oxstyle with Neovim's built-in LSP client for CSS, SCSS, Less, Sass, PostCSS and SugarSS. Pass language server settings through `settings`:
-
-```lua
-require('oxstyle').setup({
-  settings = {
-    validate = { 'css', 'postcss', 'scss', 'less', 'sass', 'sugarss' },
-    config = nil,
-    configFile = '',
-    configBasedir = '',
-    customSyntax = '',
-    ignorePath = '',
-    ignoreDisables = false,
-    reportNeedlessDisables = false,
-    reportInvalidScopeDisables = false,
-    reportDescriptionlessDisables = false,
-    snippet = { 'css', 'postcss' },
-    codeAction = {
-      disableRuleComment = { location = 'separateLine' },
-    },
-    rules = { customizations = {} },
-  },
-})
+```json
+{
+  "coc.preferences.formatOnSaveFiletypes": ["css", "postcss", "scss", "less", "sass", "sugarss"],
+  "coc.preferences.formatterExtension": "oxstyle-nvim"
+}
 ```
 
-You can also configure the built-in client directly:
-
-```lua
-vim.lsp.config('oxstyle', {
-  cmd = { 'oxstyle', '--lsp' },
-  filetypes = { 'css', 'scss', 'less', 'sass', 'postcss', 'sugarss' },
-})
-vim.lsp.enable('oxstyle')
-```
-
-See [LSP config](https://oxstyle.vercel.app/guide/lsp-config) for all settings.
+You can format manually with `:call CocAction('format')`.
 
 ## Commands
 
-- `:OxstyleFixAll` applies `source.fixAll.oxstyle` in the current buffer.
-- `:OxstyleRestart` restarts Oxstyle language server clients.
-- `:OxstyleLintWorkspace` lints all files in the workspace.
-- `:OxstyleClearProblems` clears published diagnostics.
-
-Formatting and code actions use Neovim's standard commands:
-
-```lua
-vim.lsp.buf.code_action()
-vim.lsp.buf.format({ async = true })
-```
+- `:CocCommand oxstyle.restartServer` restarts the language server.
+- `:CocCommand oxstyle.showOutputChannel` shows the server output channel.
+- `:CocCommand oxstyle.fixAll` applies all auto-fixable problems in the current buffer.
+- `:CocCommand oxstyle.lintWorkspace` lints workspace files matching `oxstyle.lintFiles.glob`.
+- `:CocCommand oxstyle.clearProblems` clears diagnostics published by oxstyle.
 
 ## Development
 
-Run the headless tests from the repository root:
+Install dependencies and build the extension:
 
 ```sh
-nvim --headless -u NONE -l test/run.lua
+pnpm install
+pnpm run build
 ```
 
-The tests use `OXSTYLE_BIN` when set, then a sibling core checkout at `../oxstyle/target/release/oxstyle` or `../oxstyle/target/debug/oxstyle`, then `oxstyle` on `PATH`. See `:help oxstyle` for the in-editor help.
+Link the checkout in `~/.config/coc/extensions/package.json`:
+
+```json
+{
+  "dependencies": {
+    "oxstyle-nvim": "link:/absolute/path/to/oxstyle-nvim"
+  }
+}
+```
+
+Restart Neovim and confirm `:CocList extensions` shows `oxstyle-nvim`.
+
+Run checks and tests from the repository root:
+
+```sh
+pnpm run check
+pnpm test
+```
 
 Add a changeset for each user-facing change with `pnpm run changeset`. Run `pnpm run version` to bump the version and update `CHANGELOG.md`.
+
+## License
+
+MIT

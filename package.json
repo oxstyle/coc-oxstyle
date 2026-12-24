@@ -1,16 +1,270 @@
 {
   "name": "oxstyle-nvim",
   "version": "0.3.0",
-  "private": true,
-  "packageManager": "pnpm@12.18.0",
+  "description": "CSS, SCSS, Sass and Less linter for Neovim, compatible with Stylelint configuration",
+  "keywords": [
+    "check",
+    "coc.nvim",
+    "css",
+    "less",
+    "lint",
+    "linter",
+    "oxstyle",
+    "sass",
+    "scss",
+    "style",
+    "stylelint",
+    "sugarss",
+    "validation"
+  ],
+  "homepage": "https://oxstyle.vercel.app/",
+  "bugs": {
+    "url": "https://github.com/oxstyle/oxstyle-nvim/issues"
+  },
+  "license": "MIT",
+  "author": "outslept",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxstyle/oxstyle-nvim.git"
+  },
+  "files": [
+    "lib/**"
+  ],
+  "main": "lib/index.js",
   "scripts": {
+    "prepare": "vp config && vp build",
+    "watch": "vp build --watch",
+    "build": "vp build",
+    "check": "vp check",
+    "lint": "vp lint",
+    "fmt": "vp fmt",
+    "test": "vp test",
     "changeset": "changeset",
     "version": "changeset version"
   },
   "devDependencies": {
     "@changesets/changelog-github": "2.0.1",
     "@changesets/cli": "3.2.0",
-    "@johnnymorganz/stylua-bin": "2.6.0",
-    "oxstyle": "0.3.0"
-  }
+    "@types/node": "^22.15.3",
+    "coc.nvim": "0.0.83-next.27",
+    "oxstyle": "0.3.0",
+    "typescript": "^7.0.0",
+    "vite-plus": "catalog:"
+  },
+  "contributes": {
+    "configuration": {
+      "type": "object",
+      "title": "oxstyle configuration",
+      "properties": {
+        "oxstyle.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable oxstyle language server"
+        },
+        "oxstyle.run": {
+          "scope": "resource",
+          "type": "string",
+          "enum": [
+            "onSave",
+            "onType"
+          ],
+          "default": "onType",
+          "description": "Run oxstyle on save (onSave) or on type (onType)"
+        },
+        "oxstyle.serverPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to an oxstyle executable or JavaScript CLI module"
+        },
+        "oxstyle.codeActionsOnSave": {
+          "scope": "resource",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Code action kinds to apply on save, e.g. `source.fixAll.oxstyle`. Leave empty to disable."
+        },
+        "oxstyle.validate": {
+          "scope": "resource",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "css",
+            "postcss"
+          ],
+          "description": "Language ids validated by oxstyle"
+        },
+        "oxstyle.snippet": {
+          "scope": "resource",
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "css",
+            "postcss"
+          ],
+          "description": "Language ids that receive disable-comment completions"
+        },
+        "oxstyle.config": {
+          "scope": "resource",
+          "type": [
+            "object",
+            "null"
+          ],
+          "default": null,
+          "description": "An oxstyle configuration object. Setting it skips config file lookup."
+        },
+        "oxstyle.configFile": {
+          "scope": "resource",
+          "type": "string",
+          "default": "",
+          "description": "Path to an oxstyle configuration file"
+        },
+        "oxstyle.configBasedir": {
+          "scope": "resource",
+          "type": "string",
+          "default": "",
+          "description": "Base directory for relative `extends` and `plugins` paths"
+        },
+        "oxstyle.customSyntax": {
+          "scope": "resource",
+          "type": "string",
+          "default": "",
+          "description": "Built-in syntax name used instead of syntax detection, for example `scss` or `sugarss`"
+        },
+        "oxstyle.ignorePath": {
+          "scope": "resource",
+          "type": "string",
+          "default": "",
+          "description": "Path to a file containing patterns of files to ignore"
+        },
+        "oxstyle.ignoreDisables": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": false,
+          "description": "Ignore `oxstyle-disable` and `stylelint-disable` comments"
+        },
+        "oxstyle.reportNeedlessDisables": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": false,
+          "description": "Report disable comments that suppress no problems"
+        },
+        "oxstyle.reportInvalidScopeDisables": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": false,
+          "description": "Report disable comments for rules absent from the configuration"
+        },
+        "oxstyle.reportDescriptionlessDisables": {
+          "scope": "resource",
+          "type": "boolean",
+          "default": false,
+          "description": "Report disable comments that have no description"
+        },
+        "oxstyle.codeAction.disableRuleComment": {
+          "scope": "resource",
+          "type": "object",
+          "default": {
+            "location": "separateLine"
+          },
+          "properties": {
+            "location": {
+              "type": "string",
+              "enum": [
+                "separateLine",
+                "sameLine"
+              ],
+              "default": "separateLine",
+              "description": "Place disable comments on the same line or on a new line"
+            }
+          },
+          "additionalProperties": false,
+          "description": "Options for the disable-comment quick fix"
+        },
+        "oxstyle.rules.customizations": {
+          "scope": "resource",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string",
+                "description": "Rule name pattern. `*` is a wildcard; prefix with `!` to invert the match"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "downgrade",
+                  "upgrade",
+                  "error",
+                  "warn",
+                  "info",
+                  "off",
+                  "default"
+                ],
+                "description": "Severity override applied to matching rules"
+              }
+            },
+            "required": [
+              "rule",
+              "severity"
+            ],
+            "additionalProperties": false
+          },
+          "default": [],
+          "description": "Override severity levels for specific rules"
+        },
+        "oxstyle.lintFiles.glob": {
+          "scope": "resource",
+          "type": "string",
+          "default": "**/*.css",
+          "description": "Glob used by the lint workspace command and `oxstyle.lintFiles`"
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "oxstyle.restartServer",
+        "title": "Restart oxstyle Server",
+        "category": "Oxstyle"
+      },
+      {
+        "command": "oxstyle.showOutputChannel",
+        "title": "Show oxstyle Output Channel",
+        "category": "Oxstyle"
+      },
+      {
+        "command": "oxstyle.fixAll",
+        "title": "Fix All Auto-fixable Problems",
+        "category": "Oxstyle"
+      },
+      {
+        "command": "oxstyle.lintWorkspace",
+        "title": "Lint Workspace",
+        "category": "Oxstyle"
+      },
+      {
+        "command": "oxstyle.clearProblems",
+        "title": "Clear All Problems",
+        "category": "Oxstyle"
+      }
+    ]
+  },
+  "activationEvents": [
+    "onLanguage:css",
+    "onLanguage:less",
+    "onLanguage:postcss",
+    "onLanguage:sass",
+    "onLanguage:scss",
+    "onLanguage:sugarss"
+  ],
+  "engines": {
+    "coc": "^0.0.82"
+  },
+  "packageManager": "pnpm@12.18.0"
 }
