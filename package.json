@@ -1,0 +1,16 @@
+{
+  "name": "oxstyle-nvim",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "scripts": {
+    "changeset": "changeset",
+    "version": "changeset version"
+  },
+  "devDependencies": {
+    "@changesets/changelog-github": "2.0.1",
+    "@changesets/cli": "3.2.0",
+    "@johnnymorganz/stylua-bin": "2.6.0",
+    "oxstyle": "0.3.0"
+  }
+}
