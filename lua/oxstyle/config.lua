@@ -15,16 +15,14 @@ M.default_filetypes = {
 }
 
 M.root_markers = {
-  {
-    '.oxstylerc.json',
-    '.oxstylerc.jsonc',
-    'oxstyle.config.ts',
-    'oxstyle.config.mts',
-    '.oxstyleignore',
-    '.stylelintignore',
-    'package.json',
-    '.git',
-  },
+  '.oxstylerc.json',
+  '.oxstylerc.jsonc',
+  'oxstyle.config.ts',
+  'oxstyle.config.mts',
+  '.oxstyleignore',
+  '.stylelintignore',
+  'package.json',
+  '.git',
 }
 
 M.default_validate = {
