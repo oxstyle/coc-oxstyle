@@ -24,3 +24,7 @@ pnpm run build
 ## Checks
 
 Run `pnpm run check`, `pnpm test` and `pnpm run build` before committing. The CI workflow runs the same commands.
+
+## Release
+
+Bump `version` in `package.json` in a release pull request. Merging a `package.json` change to `main` runs the Release workflow, which checks the new version against the npm registry, builds the extension, publishes it with `--provenance` and creates a GitHub Release `v<version>` with generated release notes.
