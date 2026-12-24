@@ -15,31 +15,23 @@ concurrency:
 
 jobs:
   test:
-    name: Neovim plugin (${{ matrix.neovim }})
+    name: Test extension
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        neovim: [v0.11.0, v0.13.0]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: rhysd/action-setup-vim@6bdd3f21930f4d3603cae241f2addd0df566dad8 # v1.6.2
-        with:
-          neovim: true
-          version: ${{ matrix.neovim }}
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '24.24.0'
+          node-version: "24.24.0"
           package-manager-cache: false
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --ignore-scripts
-      - name: Check Lua formatting
-        run: pnpm exec stylua --check lua plugin test lsp
-      - name: Run headless plugin tests
-        env:
-          OXSTYLE_BIN: ${{ github.workspace }}/node_modules/.bin/oxstyle
-        run: nvim --headless -u NONE -l test/run.lua
+      - name: Check formatting, lint and types
+        run: pnpm run check
+      - name: Run tests
+        run: pnpm test
+      - name: Build extension
+        run: pnpm run build
