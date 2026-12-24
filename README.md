@@ -127,7 +127,7 @@ pnpm run check
 pnpm test
 ```
 
-Add a changeset for each user-facing change with `pnpm run changeset`. Run `pnpm run version` to bump the version and update `CHANGELOG.md`.
+Releases are versioned in `package.json`. Bump `version` in a release pull request and merge it to `main`; the Release workflow publishes the package to npm with provenance and creates a GitHub Release for the new version.
 
 ## License
 
