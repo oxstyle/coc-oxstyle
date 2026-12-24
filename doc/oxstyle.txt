@@ -54,7 +54,8 @@ adding this directory to 'runtimepath'.
 
                                                                 *:OxstyleLintWorkspace*
 `:OxstyleLintWorkspace`
-    Ask the language server to lint files in the current workspace.
+    Ask the language server to lint workspace files using the configured
+    lint glob and the workspace root of the current buffer's client.
 
                                                                 *:OxstyleClearProblems*
 `:OxstyleClearProblems`
@@ -79,7 +80,8 @@ buffer.
 `require('oxstyle').restart()` restarts oxstyle clients.
 
 `require('oxstyle').lint_workspace(folder)` sends `oxstyle.lintFiles` for
-`folder` (defaults to the workspace root or current working directory).
+`folder` (defaults to the current client's workspace root, then a root
+detected from the default markers or the current working directory).
 
 `require('oxstyle').clear_problems()` sends `oxstyle.clearAllProblems` and
 clears cached diagnostics.

@@ -23,7 +23,7 @@ Requires Neovim 0.11 or newer because the plugin uses `vim.lsp.config` and `vim.
 
 ## Install
 
-Clone this repository and add it to Neovim's runtimepath:
+Install with your plugin manager, or clone this repository and add it to Neovim's runtimepath:
 
 ```sh
 git clone https://github.com/oxstyle/oxstyle-nvim.git
@@ -33,7 +33,7 @@ With [lazy.nvim](https://github.com/folke/lazy.nvim):
 
 ```lua
 {
-  dir = '/path/to/oxstyle-nvim',
+  'oxstyle/oxstyle-nvim',
   config = function()
     require('oxstyle').setup()
   end,
@@ -108,4 +108,6 @@ Run the headless tests from the repository root:
 nvim --headless -u NONE -l test/run.lua
 ```
 
-The tests look for `target/debug/oxstyle` or `target/release/oxstyle` in this repository, then `oxstyle` on `PATH`. Set `OXSTYLE_BIN` to use another executable. See `:help oxstyle` for the in-editor help.
+The tests use `OXSTYLE_BIN` when set, then a sibling core checkout at `../oxstyle/target/release/oxstyle` or `../oxstyle/target/debug/oxstyle`, then `oxstyle` on `PATH`. See `:help oxstyle` for the in-editor help.
+
+Add a changeset for each user-facing change with `pnpm run changeset`. Run `pnpm run version` to bump the version and update `CHANGELOG.md`.
