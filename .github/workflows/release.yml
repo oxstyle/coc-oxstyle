@@ -32,7 +32,7 @@ jobs:
       - name: Check version changes
         id: version
         env:
-          PACKAGE_NAME: oxstyle-nvim
+          PACKAGE_NAME: coc-oxstyle
         run: |
           version=$(node -p "require('./package.json').version")
           published=$(npm view "$PACKAGE_NAME" version 2>/dev/null || true)
